@@ -210,9 +210,6 @@ docs/             banner, tour GIF, architecture diagram (GraphViz source includ
 
 ## Credits
 
-- [wifi-sensing-kit](https://github.com/andrisgauracs/wifi-sensing-kit) by Andris Gauracs (MIT): the board
-  firmware patch, the flash and discovery scripts, and the frame parsing that `app/hub.py` started from
-- [RuView](https://github.com/ruvnet/RuView) `esp32-csi-node` by ruvnet (MIT): the firmware on the boards
 - [three.js](https://threejs.org) (MIT), vendored in `app/web/vendor/`
 - [ESP-IDF](https://github.com/espressif/esp-idf) by Espressif (Apache-2.0), used to build the firmware
 
