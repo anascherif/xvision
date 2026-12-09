@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train the room</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230f2b4c'/%3E%3Cpath d='M2 12 L14 4' stroke='%23f2a93b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="train.css">
+</head>
+<body class="train">
+<div id="banner" role="alert" hidden></div>
+<nav id="controls"><a href="/">Room view</a></nav>
+
+<main>
+  <h1>Teach the room</h1>
+  <p class="lede">The boards learn what each place and each movement does to the WiFi signal.
+    Do every round at least 10 minutes after the last one. The model learns from the earlier rounds and is checked on the latest round, which it has never seen.</p>
+
+  <div class="rounds" role="radiogroup" aria-label="Round">
+    <label><input type="radio" name="round" value="train" checked> Round 1, teach</label>
+    <label><input type="radio" name="round" value="test"> Round 2, check</label>
+    <label><input type="radio" name="round" value="round3"> Round 3, check later</label>
+    <label><input type="radio" name="round" value="round4"> Round 4, check later</label>
+  </div>
+
+  <section id="now" aria-live="assertive">
+    <p id="now-what">Pick a step below.</p>
+    <p id="now-time"></p>
+    <button id="stop" type="button" hidden>Stop recording</button>
+  </section>
+
+  <section>
+    <h2>Where are you</h2>
+    <p class="hint">Stand or sit at the spot, stay still, then start. 20 seconds each. Record "Nobody in the room" with the room empty and the door closed.</p>
+    <div id="spots" class="steps"></div>
+    <button class="train-btn" data-kind="spot" type="button">Train the spot model</button>
+    <div class="result" id="result-spot"></div>
+  </section>
+
+  <section>
+    <h2>What are you doing</h2>
+    <p class="hint">Do the movement anywhere in the room for the whole countdown. Recording starts after a 3 second lead-in.</p>
+    <div id="acts" class="steps"></div>
+    <button class="train-btn" data-kind="activity" type="button">Train the activity model</button>
+    <div class="result" id="result-activity"></div>
+  </section>
+
+  <section>
+    <h2>Start over</h2>
+    <button id="clear-spot" class="quiet" type="button">Delete spot recordings</button>
+    <button id="clear-activity" class="quiet" type="button">Delete activity recordings</button>
+  </section>
+</main>
+
+<script type="module" src="train.js"></script>
+</body>
+</html>
