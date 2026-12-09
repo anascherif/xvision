@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.playwright-mcp/
+
+# the kit is cloned next to the code and holds config.yaml with your network details
+wifi-sensing-kit/
+# recordings, trained models, layout and logs of your own room
+data/
+.wifi-pass
+
+firmware_win/*.log
+firmware_win/_build.bat
