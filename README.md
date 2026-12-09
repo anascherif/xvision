@@ -289,6 +289,9 @@ empty-room recording after every restart, so the trained models can be calibrate
 
 ## Credits
 
+- I. Ahmad, A. Ullah and W. Choi, "[WiFi-Based Human Sensing With Deep Learning: Recent Advances, Challenges,
+  and Opportunities](https://ieeexplore.ieee.org/document/10552143)", IEEE Open Journal of the Communications
+  Society, 2024, pp. 3595-3623, doi: 10.1109/OJCOMS.2024.3411529: background reading on WiFi human sensing
 - [three.js](https://threejs.org) (MIT), vendored in `app/web/vendor/`
 - [ESP-IDF](https://github.com/espressif/esp-idf) by Espressif (Apache-2.0), used to build the firmware
 
