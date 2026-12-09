@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room view</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230f2b4c'/%3E%3Cpath d='M2 12 L14 4' stroke='%23f2a93b' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<div id="banner" role="alert" hidden></div>
+
+<nav id="controls">
+  <button id="edit" type="button" aria-pressed="false">Edit layout</button>
+  <button id="reset" type="button">Reset view</button>
+  <a href="train.html">Train</a>
+</nav>
+<p id="edit-hint" hidden>Drag the router, the boards and the spots to where they really are. Changes save when you let go.</p>
+
+<section id="status" aria-live="polite">
+  <h1 id="headline" class="waiting">Waiting for the boards</h1>
+  <p id="subline">Nothing received yet.</p>
+  <canvas id="trace" width="840" height="112" aria-label="Movement over the last 30 seconds"></canvas>
+  <p id="breath"></p>
+</section>
+
+<aside id="titleblock">
+  <div id="tb-room"><span>Bedroom</span><span id="tb-size"></span></div>
+  <div id="tb-links"></div>
+  <div id="tb-model"></div>
+</aside>
+
+<script type="module" src="room3d.js"></script>
+</body>
+</html>
