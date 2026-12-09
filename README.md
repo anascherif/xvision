@@ -160,14 +160,25 @@ noticed someone in 54% of the moments I was walking there, and in none of the mo
 In this test, movement showed through the wall and breathing did not. It ran with an earlier presence rule,
 before the switch to the current default.
 
-## Hardware and placement
+## Hardware needed
 
-- 2 ESP32-S3-N16R8 boards (any ESP32-S3 with at least 8 MB of flash works with the firmware)
-- the home router, set to a fixed 2.4 GHz channel (11 here), because the boards only do 2.4 GHz
-- a laptop on the same network
-- stable USB power: one board restarted again and again on a weak charger (the log says "Brownout detector
-  was triggered"). Swapping the charger and cable fixed it, and the dashboard now warns when a board keeps
-  restarting
+<p align="center">
+  <img src="docs/hardware/board-1.jpg" alt="An ESP32-S3-N16R8 board powered over USB-C" height="190">
+  <img src="docs/hardware/board-2.jpg" alt="The other ESP32-S3 board in place on a ledge against the wall" height="190">
+  <img src="docs/hardware/router.jpg" alt="The home router, a D-Link 4G/5G box" height="190">
+</p>
+
+<p align="center"><sub>The whole setup: two ESP32-S3 boards and the home router. Nothing is worn, and there is no
+camera.</sub></p>
+
+| Item | How many | Notes |
+|---|---|---|
+| ESP32-S3 board | 2 | mine are ESP32-S3-N16R8 dev boards; any ESP32-S3 with at least 8 MB of flash runs the firmware. A third one is the next step (below) |
+| USB-C cable and a stable 5 V charger, or a power bank | 1 per board | one board restarted again and again on a weak charger (the log says "Brownout detector was triggered"); a better charger and cable fixed it, and the dashboard now warns when a board keeps restarting |
+| The home router | 1 | the one already there (a D-Link 4G/5G box here), nothing installed on it. Set it to a fixed 2.4 GHz channel (11 here), because the boards only do 2.4 GHz |
+| A laptop on the same network | 1 | runs the hub and the dashboard (Python 3.11, Windows here), and flashes the boards once over USB |
+
+## Placement
 
 The three radios should form a triangle around where people actually are, so the paths cross the room. In
 my 3.1 by 3.6 m bedroom the router sits on one bed, board 1 on the other bed and board 2 above the desk.
@@ -248,7 +259,7 @@ app/
 firmware_win/     Windows build and flash wrappers for the kit
 tools/            evaluate.py, rebuild.py, udp_count.py
 tests/            pytest
-docs/             banner, tour GIF, architecture diagram (GraphViz source included)
+docs/             banner, tour GIF, hardware photos, architecture diagram (GraphViz source included)
 ```
 
 ## Limits
