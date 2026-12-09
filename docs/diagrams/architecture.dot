@@ -1,0 +1,46 @@
+digraph xvision {
+  graph [rankdir=TB, bgcolor="#0a2039", fontname="Helvetica", fontcolor="#d4e6f7", fontsize=20, labelloc=t,
+         label="xvision: from WiFi signal to 3D room view\n ", pad=0.4, nodesep=0.45, ranksep=0.55];
+  node  [shape=box, style="rounded,filled", fillcolor="#0f2b4c", color="#8fb0cf", fontname="Helvetica",
+         fontcolor="#d4e6f7", fontsize=12, margin="0.18,0.10"];
+  edge  [color="#8fb0cf", fontcolor="#8fb0cf", fontname="Helvetica", fontsize=10];
+
+  subgraph cluster_room {
+    label="In the room (2.4 GHz, channel 11)"; color="#2e5a86"; style="rounded,dashed"; fontsize=13;
+    router [label="Home router\nits normal traffic"];
+    b1 [label="ESP32-S3 board 1\nRuView esp32-csi-node"];
+    b2 [label="ESP32-S3 board 2\nRuView esp32-csi-node"];
+    { rank=same; b1; b2; }
+    router -> b1 [color="#f2a93b", fontcolor="#f2a93b", label=" path R>1"];
+    router -> b2 [color="#f2a93b", fontcolor="#f2a93b", label=" path R>2"];
+    b1 -> b2 [color="#f2a93b", fontcolor="#f2a93b", label="1>2", constraint=false];
+    b2 -> b1 [color="#f2a93b", fontcolor="#f2a93b", label="2>1", constraint=false];
+  }
+
+  subgraph cluster_laptop {
+    label="Laptop, Python 3.11"; color="#2e5a86"; style="rounded,dashed"; fontsize=13;
+    hub [label="hub.py\nparses frames, keeps 52 subcarriers,\nnormalises each frame, per-path windows"];
+    rule [label="live_rule.py  (default, no training)\nmoving: a path at 2.5x its own quiet level\nstill: breathing rhythm share >= 0.35\n6 s hold before saying empty", color="#ffe3b8", penwidth=1.6];
+    models [label="trained models (optional)\nExtraTrees on 3 s windows:\nactivity groups and spot", style="rounded,dashed,filled"];
+    rec [label="recorder.py", style="rounded,filled"];
+    raw [label="data/raw/*.npz\nlabelled recordings", shape=cylinder];
+    replay [label="replay.py / tools/evaluate.py\nplay recordings back", style="rounded,dashed,filled"];
+    server [label="server.py\nHTTP + Server-Sent Events\ndecides twice a second, streams 10 times a second"];
+    hub -> rule; hub -> models; hub -> rec [label=" while recording"];
+    rec -> raw;
+    raw -> replay [style=dashed];
+    replay -> hub [style=dashed, label=" instead of UDP", constraint=false];
+    rule -> server [label=" state"]; models -> server [label=" estimates"];
+  }
+
+  subgraph cluster_browser {
+    label="Browser"; color="#2e5a86"; style="rounded,dashed"; fontsize=13;
+    dash [label="3D room dashboard\nthree.js"];
+    train [label="Training page\nguided recordings"];
+    { rank=same; dash; train; }
+  }
+
+  b1 -> hub [label=" CSI frames, UDP 5005"];
+  b2 -> hub [label=" CSI frames, UDP 5005"];
+  server -> dash; server -> train;
+}
