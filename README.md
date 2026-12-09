@@ -16,6 +16,25 @@ synthetic signal go through every activity and every zone of my room, then into 
 wall, where walking still shows and keeping still does not. It shows what the dashboard is built to show, not
 a measurement: in my room, naming the activity and the zone only held up within one session (see below).</sub></p>
 
+## Best results
+
+| What | Best score | Measured on |
+|---|---|---|
+| Someone moving in the room is noticed | 100% | default mode, rounds 3 and 4 (207 decisions)* |
+| The empty room is recognised | 100% | default mode, round 3 (9 decisions)* |
+| Someone keeping still is noticed, from their breathing | 95% | default mode, round 4 (118 decisions)* |
+| Nobody, keeping still, walking or exercising | 90% | trained model: learned round 2, tested on round 1 (79% the other way round) |
+| Someone keeping still, recognised as keeping still | 99% | trained model: learned round 2, tested on round 1 |
+| Walking, and the empty room, each recognised | 100% | trained model: learned round 1, tested on round 2 |
+| Which activity (seven in that round) | 70% (chance: 18%) | trained model: learned round 1, tested on round 2 |
+| Which of five spots, or nobody | 63% (chance: 17%) | trained model: learned round 2, tested on round 1 |
+
+Every trained model was tested on a recording round it never saw. \*The default mode needs no training,
+but I chose its settings (the 2.5x movement threshold, the quiet level, the 0.35 breathing threshold and
+the 6 second hold) by trying them on rounds 3 and 4, so its scores on those rounds are not fully
+independent. "Chance" is what always answering the most common label would score. The trained scores held
+while the boards stayed as they were; after a restart they dropped, which the sections below explain.
+
 ## What it can tell you
 
 The dashboard answers one question at a time, with no training: **is the room empty, is someone keeping
@@ -64,6 +83,39 @@ still and breathe.
    second with Server-Sent Events. The 3D page (`app/web/room3d.js`, three.js) draws the router, the boards
    and the paths, makes each path glow with its movement, and puts a light on the path that sees the person
    most.
+
+## How the training works
+
+The trained modes are machine learning: supervised classification. I show the model labelled examples
+(this stretch of signal is "walking", this one is "nobody"), it learns which signal patterns go with which
+label, and then it labels signal it has never seen. It is classical machine learning on measured features,
+not a neural network. The default mode is not trained at all: it is a rule that calibrates itself on each
+path.
+
+1. **Recording.** The training page (`/train.html`) walks you through each step with a countdown to get
+   into place: 25 to 40 seconds per activity (nobody, standing, walking, sitting, lying, squatting,
+   jumping, waving) and 20 seconds per spot (the desk, my bed, the other bed, the door, the middle,
+   nobody). Every recording is saved raw in `data/raw`, so it can be reused later. I made four rounds:
+   54 recordings in all.
+2. **Windows.** Each recording is cut into 3 second windows, a new one every half second: 2,181 windows.
+3. **Features.** For each window and each of the four paths, 160 numbers: the average level of each of
+   the 52 subcarriers, how much each one varies, how much each one changes from frame to frame, and the
+   energy of the strongest change in four rhythm bands (0 to 0.5, 0.5 to 1.5, 1.5 to 3 and 3 to 6 Hz). The
+   activity model leaves out the average levels, which drift between sessions, and uses 432 numbers per
+   window. The spot model keeps them on the two router paths: 536 numbers.
+4. **Model.** ExtraTrees (`app/models.py`): 300 decision trees, each grown on random splits of those
+   numbers; the answer is their vote. A k-nearest-neighbours model is trained next to it as a simple
+   baseline the trees have to beat. Gradient boosting did worse in an early test: with only 35 to 55
+   windows per label in a round, it split on features that only happened to separate the training round.
+5. **Testing.** Trained on one round, scored on another. Never on a random share of the same recordings:
+   neighbouring windows overlap by 2.5 seconds, so a random split would test the model on what it
+   has already seen and give a score that means little. Once scored, the model that goes live is
+   retrained on every round, the test round included.
+6. **Live.** The model labels every half second. The dashboard averages the last 10 answers and only
+   changes the label once a new one has led 4 times in a row, so one noisy window does not flip it.
+
+`python tools/rebuild.py` rebuilds every window from `data/raw` and retrains both models, after scoring
+them on the latest round.
 
 ## The modes I tried, and why the default needs no training
 
@@ -207,6 +259,22 @@ docs/             banner, tour GIF, architecture diagram (GraphViz source includ
 - Fidgeting counts as moving, and slow exercises like squatting can show as keeping still.
 - Everything here was measured in one room on one evening with two borrowed boards: four rounds, 54
   recordings. Another room will need its own placement, and its own numbers.
+
+## Next: a third board
+
+Two boards and the router give four paths. A third ESP32-S3 would give nine: three from the router and six
+between the boards. I would put it in the corner by the door, the only corner of my room without a radio,
+so the paths form a closed shape around the room instead of a triangle, cross the middle in more
+directions, and reach towards the kitchen. That is what I expect it to improve, not something I have
+measured yet:
+
+- where the person is: each spot would be crossed by more paths, so the spot model has more to tell
+  spots apart with
+- robustness: when one path drifts after a restart, the others still carry the signal
+- the next room: a board near the door would hear movement behind that wall better
+
+A third board will not fix the drift after a restart on its own. For that, the next step is a one-minute
+empty-room recording after every restart, so the trained models can be calibrated to the new levels.
 
 ## Credits
 
