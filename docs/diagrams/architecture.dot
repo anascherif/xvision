@@ -25,11 +25,13 @@ digraph xvision {
     rec [label="recorder.py", style="rounded,filled"];
     raw [label="data/raw/*.npz\nlabelled recordings", shape=cylinder];
     replay [label="replay.py / tools/evaluate.py\nplay recordings back", style="rounded,dashed,filled"];
+    tour [label="tour.py  (simulation)\nscripted person, synthetic signal", style="rounded,dashed,filled"];
     server [label="server.py\nHTTP + Server-Sent Events\ndecides twice a second, streams 10 times a second"];
     hub -> rule; hub -> models; hub -> rec [label=" while recording"];
     rec -> raw;
     raw -> replay [style=dashed];
     replay -> hub [style=dashed, label=" instead of UDP", constraint=false];
+    tour -> hub [style=dashed, constraint=false];
     rule -> server [label=" state"]; models -> server [label=" estimates"];
   }
 

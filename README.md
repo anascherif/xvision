@@ -8,12 +8,13 @@ already there. There is no camera, no microphone and nothing on the person. Ever
 3D model of the room.
 
 <p align="center">
-  <img src="docs/demo.gif" alt="The dashboard replaying real recordings: learning the room, someone sitting, walking, lying down, then the empty room" width="100%">
+  <img src="docs/tour.gif" alt="Simulated tour of the dashboard: a person comes in from the kitchen, sits and stands at the desk, lies on the bed, jumps, squats and waves in the middle, sits on the other bed, walks out to the kitchen, and is no longer seen once they keep still behind the wall" width="100%">
 </p>
 
-<p align="center"><sub>Real recordings from my room played back through the dashboard at 5x speed
-(<code>--replay</code>): nobody while it learns the room, then sitting, walking, lying down and nobody again.
-The panel on the right shows what the person was really doing, so the headline can be checked against it.</sub></p>
+<p align="center"><sub>A simulated tour at 2x speed (<code>python app/server.py --tour</code>): a scripted person and a
+synthetic signal go through every activity and every zone of my room, then into the kitchen behind the door
+wall, where walking still shows and keeping still does not. It shows what the dashboard is built to show, not
+a measurement: in my room, naming the activity and the zone only held up within one session (see below).</sub></p>
 
 ## What it can tell you
 
@@ -129,7 +130,7 @@ my 3.1 by 3.6 m bedroom the router sits on one bed, board 1 on the other bed and
 | Signal processing | per-frame gain normalisation, rolling per-path statistics, PCA plus FFT for the breathing share |
 | Models | ExtraTrees (with a k-nearest-neighbours baseline), trained on one round and scored on the next |
 | Frontend | three.js r170 and plain JavaScript modules, no build step |
-| Tests | pytest, 45 tests |
+| Tests | pytest, 51 tests |
 | Windows tooling | `firmware_win/` wraps the kit's build and flash steps for Windows |
 
 ## Run it
@@ -165,6 +166,7 @@ Then start the dashboard and open http://127.0.0.1:8932:
 ```bash
 python app/server.py                       # live, from the boards
 python app/server.py --demo                # a synthetic person, no boards needed
+python app/server.py --tour                # the simulated tour from the GIF above, no boards needed
 python app/server.py --replay data/raw/0046-*.npz data/raw/0049-*.npz   # your own recordings, in real time
 ```
 
@@ -188,12 +190,13 @@ app/
   trainer.py      live windows during recordings, training, estimates with hysteresis
   recorder.py     saves every labelled recording to data/raw
   replay.py       plays recordings back through the hub
+  tour.py         the simulated tour: a scripted person and a synthetic signal
   server.py       HTTP, Server-Sent Events, --demo and --replay
   web/            3D dashboard and training page (three.js)
 firmware_win/     Windows build and flash wrappers for the kit
 tools/            evaluate.py, rebuild.py, udp_count.py
 tests/            pytest
-docs/             banner, demo GIF, architecture diagram (GraphViz source included)
+docs/             banner, tour GIF, architecture diagram (GraphViz source included)
 ```
 
 ## Limits

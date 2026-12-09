@@ -77,7 +77,7 @@
 <text xml:space="preserve" text-anchor="middle" x="270" y="-366.34" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#d4e6f7">normalises each frame, per&#45;path windows</text>
 </g>
 <!-- b1&#45;&gt;hub -->
-<g id="edge13" class="edge">
+<g id="edge14" class="edge">
 <title>b1&#45;&gt;hub</title>
 <path fill="none" stroke="#8fb0cf" d="M127.57,-486.29C153.25,-468.18 190.94,-441.61 221.1,-420.34"/>
 <polygon fill="#8fb0cf" stroke="#8fb0cf" points="222.81,-423.42 228.96,-414.8 218.77,-417.7 222.81,-423.42"/>
@@ -91,7 +91,7 @@
 <text xml:space="preserve" text-anchor="middle" x="211.5" y="-495.64" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#f2a93b">2&gt;1</text>
 </g>
 <!-- b2&#45;&gt;hub -->
-<g id="edge14" class="edge">
+<g id="edge15" class="edge">
 <title>b2&#45;&gt;hub</title>
 <path fill="none" stroke="#8fb0cf" d="M315.55,-486.29C307.8,-469.22 296.65,-444.62 287.31,-424.03"/>
 <polygon fill="#8fb0cf" stroke="#8fb0cf" points="290.57,-422.74 283.25,-415.08 284.19,-425.63 290.57,-422.74"/>
@@ -140,7 +140,7 @@
 <text xml:space="preserve" text-anchor="middle" x="223" y="-326.79" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#8fb0cf"> while recording</text>
 </g>
 <!-- server -->
-<g id="node10" class="node">
+<g id="node11" class="node">
 <title>server</title>
 <path fill="#0f2b4c" stroke="#8fb0cf" d="M654.71,-178.47C654.71,-178.47 345.29,-178.47 345.29,-178.47 339.29,-178.47 333.29,-172.47 333.29,-166.47 333.29,-166.47 333.29,-133.32 333.29,-133.32 333.29,-127.32 339.29,-121.32 345.29,-121.32 345.29,-121.32 654.71,-121.32 654.71,-121.32 660.71,-121.32 666.71,-127.32 666.71,-133.32 666.71,-133.32 666.71,-166.47 666.71,-166.47 666.71,-172.47 660.71,-178.47 654.71,-178.47"/>
 <text xml:space="preserve" text-anchor="middle" x="500" y="-159.87" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#d4e6f7">server.py</text>
@@ -148,14 +148,14 @@
 <text xml:space="preserve" text-anchor="middle" x="500" y="-131.37" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#d4e6f7">decides twice a second, streams 10 times a second</text>
 </g>
 <!-- rule&#45;&gt;server -->
-<g id="edge11" class="edge">
+<g id="edge12" class="edge">
 <title>rule&#45;&gt;server</title>
 <path fill="none" stroke="#8fb0cf" d="M521.53,-231.42C518,-218.21 513.97,-203.14 510.36,-189.64"/>
 <polygon fill="#8fb0cf" stroke="#8fb0cf" points="513.8,-188.96 507.84,-180.21 507.04,-190.77 513.8,-188.96"/>
 <text xml:space="preserve" text-anchor="middle" x="529.38" y="-202.64" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#8fb0cf"> state</text>
 </g>
 <!-- models&#45;&gt;server -->
-<g id="edge12" class="edge">
+<g id="edge13" class="edge">
 <title>models&#45;&gt;server</title>
 <path fill="none" stroke="#8fb0cf" d="M325.68,-238.77C358.47,-222.24 400.12,-201.24 434.49,-183.92"/>
 <polygon fill="#8fb0cf" stroke="#8fb0cf" points="435.73,-187.21 443.09,-179.58 432.58,-180.96 435.73,-187.21"/>
@@ -191,32 +191,45 @@
 <!-- replay&#45;&gt;hub -->
 <g id="edge10" class="edge">
 <title>replay&#45;&gt;hub</title>
-<path fill="none" stroke="#8fb0cf" stroke-dasharray="5,2" d="M243.48,-38.78C382.2,-41.54 627.46,-55.72 683,-120.4 736.03,-182.15 734.77,-240.73 683,-303.54 649.72,-343.92 524.32,-364.26 420.34,-374.34"/>
-<polygon fill="#8fb0cf" stroke="#8fb0cf" points="420.2,-370.84 410.57,-375.26 420.86,-377.81 420.2,-370.84"/>
+<path fill="none" stroke="#8fb0cf" stroke-dasharray="5,2" d="M243.48,-38.78C382.2,-41.54 627.46,-55.72 683,-120.4 736.03,-182.15 734.77,-240.73 683,-303.54 674.32,-314.07 534.89,-339.7 420.4,-359.2"/>
+<polygon fill="#8fb0cf" stroke="#8fb0cf" points="419.82,-355.75 410.55,-360.87 420.99,-362.65 419.82,-355.75"/>
 <text xml:space="preserve" text-anchor="middle" x="760.18" y="-202.64" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#8fb0cf"> instead of UDP</text>
 </g>
+<!-- tour -->
+<g id="node10" class="node">
+<title>tour</title>
+<path fill="#0f2b4c" stroke="#8fb0cf" stroke-dasharray="5,2" d="M683.34,-406.31C683.34,-406.31 488.67,-406.31 488.67,-406.31 482.67,-406.31 476.67,-400.31 476.67,-394.31 476.67,-394.31 476.67,-375.41 476.67,-375.41 476.67,-369.41 482.67,-363.41 488.67,-363.41 488.67,-363.41 683.34,-363.41 683.34,-363.41 689.34,-363.41 695.34,-369.41 695.34,-375.41 695.34,-375.41 695.34,-394.31 695.34,-394.31 695.34,-400.31 689.34,-406.31 683.34,-406.31"/>
+<text xml:space="preserve" text-anchor="middle" x="586" y="-387.71" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#d4e6f7">tour.py &#160;(simulation)</text>
+<text xml:space="preserve" text-anchor="middle" x="586" y="-373.46" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#d4e6f7">scripted person, synthetic signal</text>
+</g>
+<!-- tour&#45;&gt;hub -->
+<g id="edge11" class="edge">
+<title>tour&#45;&gt;hub</title>
+<path fill="none" stroke="#8fb0cf" stroke-dasharray="5,2" d="M476.33,-384.86C457.62,-384.86 438.91,-384.86 420.2,-384.86"/>
+<polygon fill="#8fb0cf" stroke="#8fb0cf" points="420.38,-381.36 410.38,-384.86 420.38,-388.36 420.38,-381.36"/>
+</g>
 <!-- dash -->
-<g id="node11" class="node">
+<g id="node12" class="node">
 <title>dash</title>
 <path fill="#0f2b4c" stroke="#8fb0cf" d="M857.21,-58.9C857.21,-58.9 736.79,-58.9 736.79,-58.9 730.79,-58.9 724.79,-52.9 724.79,-46.9 724.79,-46.9 724.79,-28 724.79,-28 724.79,-22 730.79,-16 736.79,-16 736.79,-16 857.21,-16 857.21,-16 863.21,-16 869.21,-22 869.21,-28 869.21,-28 869.21,-46.9 869.21,-46.9 869.21,-52.9 863.21,-58.9 857.21,-58.9"/>
 <text xml:space="preserve" text-anchor="middle" x="797" y="-40.3" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#d4e6f7">3D room dashboard</text>
 <text xml:space="preserve" text-anchor="middle" x="797" y="-26.05" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#d4e6f7">three.js</text>
 </g>
 <!-- server&#45;&gt;dash -->
-<g id="edge15" class="edge">
+<g id="edge16" class="edge">
 <title>server&#45;&gt;dash</title>
 <path fill="none" stroke="#8fb0cf" d="M633.48,-120.86C661.65,-112.93 690.78,-103.17 717,-91.4 732.28,-84.54 747.91,-74.9 761.25,-65.72"/>
 <polygon fill="#8fb0cf" stroke="#8fb0cf" points="763.14,-68.67 769.28,-60.03 759.09,-62.95 763.14,-68.67"/>
 </g>
 <!-- train -->
-<g id="node12" class="node">
+<g id="node13" class="node">
 <title>train</title>
 <path fill="#0f2b4c" stroke="#8fb0cf" d="M1021.21,-58.9C1021.21,-58.9 912.79,-58.9 912.79,-58.9 906.79,-58.9 900.79,-52.9 900.79,-46.9 900.79,-46.9 900.79,-28 900.79,-28 900.79,-22 906.79,-16 912.79,-16 912.79,-16 1021.21,-16 1021.21,-16 1027.21,-16 1033.21,-22 1033.21,-28 1033.21,-28 1033.21,-46.9 1033.21,-46.9 1033.21,-52.9 1027.21,-58.9 1021.21,-58.9"/>
 <text xml:space="preserve" text-anchor="middle" x="967" y="-40.3" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#d4e6f7">Training page</text>
 <text xml:space="preserve" text-anchor="middle" x="967" y="-26.05" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#d4e6f7">guided recordings</text>
 </g>
 <!-- server&#45;&gt;train -->
-<g id="edge16" class="edge">
+<g id="edge17" class="edge">
 <title>server&#45;&gt;train</title>
 <path fill="none" stroke="#8fb0cf" d="M666.87,-139.52C736.05,-131.69 816.08,-117.41 885,-91.4 901.49,-85.18 918.11,-75.27 932.04,-65.7"/>
 <polygon fill="#8fb0cf" stroke="#8fb0cf" points="933.86,-68.7 939.99,-60.06 929.81,-63 933.86,-68.7"/>
