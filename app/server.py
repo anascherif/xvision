@@ -3,6 +3,7 @@
   python app/server.py           # real boards
   python app/server.py --demo    # synthetic person walking between spots, no boards needed
   python app/server.py --replay data/raw/0046-*.npz data/raw/0049-*.npz   # recordings played back in real time
+  python app/server.py --tour    # a scripted person through every activity, zone and the next room (simulation)
 
 Dashboard: http://127.0.0.1:8932
 """
@@ -27,6 +28,8 @@ from app.hub import Hub, make_packet  # noqa: E402
 from app.models import TrainError  # noqa: E402
 from app.recorder import RawRecorder  # noqa: E402
 from app.replay import load_frames, to_packet  # noqa: E402
+from app.tour import KITCHEN, seg_dist, signal, tour_at  # noqa: E402
+from app.live_rule import MOVE_RATIO  # noqa: E402
 from app.trainer import Trainer  # noqa: E402
 from app.breathing import SHARE_SECS, breathing_share  # noqa: E402
 from app.live_rule import Hold, RoomState, decide_state  # noqa: E402
@@ -68,11 +71,13 @@ def default_layout(w, l):
 
 
 class App:
-    def __init__(self, cfg, demo=False, replay=False):
+    def __init__(self, cfg, demo=False, replay=False, tour=False):
         self.cfg = cfg
         self.demo = demo
         self.replay = replay
         self.replay_label = None
+        self.tour = tour
+        self.tour_now = None
         self.room = {"width_m": float(cfg["room"]["width_m"]), "length_m": float(cfg["room"]["length_m"])}
         senders = {b["mac"]: str(b["id"]) for b in cfg["boards"]}
         senders[cfg["router_bssid"]] = "R"
@@ -80,6 +85,8 @@ class App:
         self.hub = Hub(senders, on_frame=self.recorder.on_frame)
         self.trainer = Trainer(self.hub, DATA)
         self.layout = self._read(LAYOUT) or default_layout(self.room["width_m"], self.room["length_m"])
+        if tour and "next_room" not in self.layout:
+            self.layout = {**self.layout, "next_room": KITCHEN}
         self.roomstate = RoomState()
         self.hold = Hold()
         self.current = decide_state({}, None)
@@ -131,7 +138,9 @@ class App:
         self.rhythm_links = shares
         self.rhythm = max(shares.values()) if shares else None
         self.current = self.hold.apply(decide_state(self.ratios, self.rhythm), now)
-        if not self.demo and not self.replay and now - self.last_log >= 1.0:
+        if self.tour and self.tour_now:
+            self.current = tour_presence(self.tour_now)
+        if not (self.demo or self.replay or self.tour) and now - self.last_log >= 1.0:
             self.last_log = now
             self.log_line(now)
 
@@ -191,7 +200,7 @@ class App:
         spot_score = (self.trainer.scores().get("spot") or {}).get("acc_test")
         spot = shown_spot(self.est.get("spot"), presence, spot_score)
         return {
-            "t": now, "demo": self.demo, "replay": self.replay_label, "links": stats, "motion": motion, "banner": self.hub.banner(now),
+            "t": now, "demo": self.demo, "replay": self.replay_label, "tour": self.tour_now, "links": stats, "motion": motion, "banner": self.hub.banner(now),
             "presence": presence, "activity": self.est.get("activity"), "rhythm": self.rhythm, "rhythm_links": self.rhythm_links,
             "spot": {**spot, "xz": self.spot_xyz(spot)} if spot else None,
             "breathing_bpm": self.breath,
@@ -201,11 +210,30 @@ class App:
 
 
 # ------------------------------------------------------------------ demo: a fake person in the room
-def seg_dist(p, a, b):
-    p, a, b = map(np.asarray, (p, a, b))
-    ab = b - a
-    u = np.clip(np.dot(p - a, ab) / (np.dot(ab, ab) + 1e-9), 0, 1)
-    return float(np.linalg.norm(p - (a + u * ab)))
+def tour_presence(truth):
+    state = "moving" if truth["moving"] else "still" if truth["detected"] else "empty"
+    return {"present": truth["detected"], "state": state, "moving": truth["moving"], "still": state == "still",
+            "source": "simulated tour", "ratios": {}, "threshold": MOVE_RATIO}
+
+
+def tour_loop(app):
+    rng = np.random.default_rng(0)
+    lay = app.layout
+    pos = {"R": lay["router"], **lay["boards"]}
+    macs = {"R": app.cfg["router_bssid"], **{str(b["id"]): b["mac"] for b in app.cfg["boards"]}}
+    pairs = [("R", "1"), ("R", "2"), ("1", "2"), ("2", "1")]
+    sig = {p: rng.normal(0, 1, 52) for p in pairs}
+    base = {p: 20 + 3 * np.sin(np.arange(52) / (4 + i)) for i, p in enumerate(pairs)}
+    seq, t0 = 0, time.time()
+    while True:
+        now = time.time()
+        truth = tour_at(now - t0, lay)
+        app.tour_now = truth
+        for tx, rx in pairs:
+            amp = signal(truth["xz"], truth["activity"], (pos[tx], pos[rx]), base[(tx, rx)], sig[(tx, rx)], now)
+            app.hub.parse(make_packet(int(rx), macs[tx], np.clip(amp + rng.normal(0, 0.15, 52), 1, 60), seq), now)
+        seq += 1
+        time.sleep(0.02)
 
 
 def demo_loop(app):
@@ -327,7 +355,7 @@ def make_handler(app):
                     return
             if path == "/api/config":
                 return self.send_json({"boards": [{"id": b["id"], "colour": b["colour"]} for b in app.cfg["boards"]],
-                                       "room": app.room, "demo": app.demo})
+                                       "room": app.room, "demo": app.demo, "tour": app.tour})
             if path == "/api/layout":
                 return self.send_json(app.layout)
             return super().do_GET()
@@ -359,8 +387,11 @@ def main():
     cfg = kitconfig.load()
     demo = "--demo" in sys.argv
     replay = sys.argv[sys.argv.index("--replay") + 1:] if "--replay" in sys.argv else []
-    app = App(cfg, demo=demo, replay=bool(replay))
-    if replay:
+    tour = "--tour" in sys.argv
+    app = App(cfg, demo=demo, replay=bool(replay), tour=tour)
+    if tour:
+        source, mode = threading.Thread(target=tour_loop, args=(app,), daemon=True), "TOUR: a simulated person"
+    elif replay:
         source, mode = threading.Thread(target=replay_loop, args=(app, replay), daemon=True), f"REPLAY of {len(replay)} recordings"
     elif demo:
         source, mode = threading.Thread(target=demo_loop, args=(app,), daemon=True), "DEMO mode"

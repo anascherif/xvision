@@ -120,3 +120,10 @@ html, body {
   #status { left: 16px; bottom: 260px; max-width: none; }
   #controls { right: 16px; top: 16px; }
 }
+
+#sim {
+  position: fixed; top: 24px; left: 32px; margin: 0; padding: 7px 14px;
+  font: 500 15px var(--font); color: var(--body);
+  border: 1px dashed var(--signal); background: rgba(10, 32, 57, 0.75);
+}
+.tag.spot.lit { color: var(--paper-deep); background: var(--signal); border: 1px solid var(--signal); }

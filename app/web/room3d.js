@@ -30,7 +30,11 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI * 0.49;
 // standing behind the door wall (z < 0) looking in: +x is on screen-left, as in the user's description
-const home = () => { camera.position.set(W / 2 - 2.2, 5.4, -3.6); controls.target.set(W / 2, 0.5, L / 2); controls.update(); };
+const home = () => {
+  if (cfg.tour) { camera.position.set(-5.9, 8.6, 0.0); controls.target.set(W / 2 + 0.1, -1.7, 0.45); }
+  else { camera.position.set(W / 2 - 2.2, 5.4, -3.6); controls.target.set(W / 2, 0.5, L / 2); }
+  controls.update();
+};
 home();
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -82,6 +86,15 @@ function drawRoom() {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
     roomGroup.add(new THREE.LineSegments(g, lineMat(C.signal, 0.8)));
   }
+  if (layout.next_room) {
+    const n = layout.next_room, d = layout.door || { x: 0, w: 0 };
+    const nFloor = new THREE.Mesh(new THREE.PlaneGeometry(n.w, n.d), new THREE.MeshBasicMaterial({ color: C.paper, transparent: true, opacity: 0.45 }));
+    nFloor.rotation.x = -Math.PI / 2; nFloor.position.set(n.x + n.w / 2, 0, n.z + n.d / 2); roomGroup.add(nFloor);
+    roomGroup.add(outlineBox(n.x, n.z, n.w, n.d, WALL_H, C.dim, 0.35));
+    if (d.x > 0) roomGroup.add(outlineBox(0, -0.08, d.x, 0.08, WALL_H, C.line, 0.6));
+    roomGroup.add(outlineBox(d.x + d.w, -0.08, W - d.x - d.w, 0.08, WALL_H, C.line, 0.6));
+    const t = tag(`${n.name}, the next room`, "spot"); t.position.set(n.x + n.w / 2, 0.12, n.z + 0.35); roomGroup.add(t);
+  }
   if (layout.window) {
     const w = layout.window;
     const g = new THREE.EdgesGeometry(new THREE.PlaneGeometry(w.w, 1.2));
@@ -91,6 +104,7 @@ function drawRoom() {
   }
 }
 drawRoom();
+$("#sim").hidden = !cfg.tour;
 
 /* ---------- devices and spots (draggable in edit mode) ---------- */
 const draggables = [];
@@ -177,6 +191,14 @@ scene.add(person);
 const personTarget = new THREE.Vector3(W / 2, 0, L / 2);
 let personRadius = 0.5;
 
+// in the simulated tour: where the scripted person really is when the dashboard does not see them
+const ghost = new THREE.Group();
+const ghostBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 1.1, 4, 12), new THREE.MeshBasicMaterial({ color: C.dim, wireframe: true, transparent: true, opacity: 0.45 }));
+ghostBody.position.y = 0.75;
+const ghostTag = tag("not detected", "spot"); ghostTag.position.set(0, 1.75, 0);
+ghost.add(ghostBody, ghostTag); ghost.visible = false; scene.add(ghost);
+const ghostTarget = new THREE.Vector3();
+
 /* ---------- edit layout: drag devices and spots on the floor ---------- */
 let editing = false, dragging = null;
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
@@ -228,8 +250,11 @@ function render() {
 
   const head = $("#headline"), sub = $("#subline");
   const spot = s.spot && s.spot.status === "ok" ? s.spot : null;
-  const present = s.presence.present, st = s.presence.state;
-  if (s.banner && !Object.keys(s.links).length) {
+  const tour = s.tour;
+  const present = tour ? tour.detected : s.presence.present, st = s.presence.state;
+  if (tour) {
+    head.className = tour.detected ? "" : "empty"; head.textContent = tour.headline; sub.textContent = tour.subline;
+  } else if (s.banner && !Object.keys(s.links).length) {
     head.className = "waiting"; head.textContent = "Waiting for the boards"; sub.textContent = s.banner;
   } else if (st === "learning") {
     head.className = "waiting"; head.textContent = "Learning the room";
@@ -254,7 +279,8 @@ function render() {
   $("#tb-links").innerHTML = rows.join("") || "No signal paths yet.";
   const ratios = Object.values(s.presence.ratios || {});
   const now = ratios.length ? `Movement now: <b>${Math.max(...ratios).toFixed(1)}×</b> the quiet level (moving from ${s.presence.threshold}×).` : "Measuring each path's quiet level.";
-  $("#tb-model").innerHTML = `No training needed: each path is compared with its own quiet level.<br>${now}${s.demo ? "<br>Demo data, no boards connected." : ""}${s.replay ? `<br>Replaying a real recording. The person was: <b>${s.replay}</b>.` : ""}`;
+  if (tour) $("#tb-model").innerHTML = `Simulated tour, step ${tour.step} of ${tour.of}: a scripted person and a synthetic signal. It shows the views; it measures nothing.`;
+  else $("#tb-model").innerHTML = `No training needed: each path is compared with its own quiet level.<br>${now}${s.demo ? "<br>Demo data, no boards connected." : ""}${s.replay ? `<br>Replaying a real recording. The person was: <b>${s.replay}</b>.` : ""}`;
 
   for (const [k, l] of Object.entries(s.links)) {
     const link = ensureLink(k);
@@ -262,6 +288,21 @@ function render() {
     link.target = Math.min(1, l.motion / MOTION_FULL);
   }
 
+  for (const [name, g] of Object.entries(spotMarks)) {
+    const on = tour && tour.detected && tour.zone === name;
+    g.children[0].material.color.set(on ? C.signal : C.dim);
+    g.children[1].element.classList.toggle("lit", !!on);
+  }
+  ghost.visible = !!(tour && tour.xz && !tour.detected);
+  if (ghost.visible) ghostTarget.set(tour.xz[0], 0, tour.xz[1]);
+  if (tour) {
+    if (tour.xz) personTarget.set(tour.xz[0], 0, tour.xz[1]);
+    if (present && !person.visible) person.position.copy(personTarget);
+    person.visible = present;
+    personRadius = 0.32;
+    personTag.element.textContent = tour.activity;
+    return;
+  }
   person.visible = present;
   if (present) {
     let xz = spot && spot.xz;
@@ -309,6 +350,7 @@ renderer.setAnimationLoop(() => {
       p.material.opacity = l.alive ? l.level * 0.9 : 0;
     }
   }
+  if (ghost.visible) ghost.position.lerp(ghostTarget, Math.min(1, dt * 4));
   if (person.visible) {
     person.position.lerp(personTarget, Math.min(1, dt * 2.5));
     column.scale.set(personRadius, 1, personRadius);
